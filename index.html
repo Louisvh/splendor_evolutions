@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" style="scroll-behavior: smooth">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Splendor: Evolutions (Pokémon Emerald romhack)</title>
+    <meta name="description" content="Splendor GBA, set in the Pokémon world.">
+
+    <style>
+        body {
+            max-width: calc(5*196px); /* 5 Espeons wide */
+            margin: 0 auto;
+            padding: 40px 16px 72px;
+            font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+            color: #111;
+            background: #4A4A63;
+        }
+
+        header,
+        section,
+        article {
+            background: #f5eff7;
+            border: 1px solid #d7c4ad;
+            border-radius: 18px;
+            box-shadow: 12px 12px #122026;
+        }
+
+        header {
+            padding: 32px;
+            text-align: center;
+        }
+
+        section {
+            display: flex;
+            gap: 29px;
+            align-items: center;
+            margin-top: 24px;
+            padding: 29px;  /* could fit Oak's new hatchling in here */
+        }
+
+        section>a {
+            width: 45%;
+            flex-shrink: 0;
+        }
+
+        article {
+            margin-top: 24px;
+            padding: 29px 32px;
+        }
+
+        h2 {
+            margin: 0;
+            line-height: 1.05;
+            font-size: clamp(1.3rem, 3vw, 2rem);
+        }
+
+        section p,
+        article p {
+            line-height: 1.6;
+            color: #564636;
+            text-align: justify;
+        }
+
+        hgroup p {
+            margin: 0 0 10px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        header img,
+        section img {
+            display: block;
+            width: 100%;
+            border: 1px solid #d7c4ad;
+            border-radius: 18px;
+            background: #000;
+        }
+
+        img {
+            image-rendering: pixelated;
+        }
+
+        @media (max-width: 820px) {
+            body {
+                padding: 20px 10px;
+            }
+
+            header,
+            section,
+            article {
+                padding: 20px;
+            }
+
+            section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            section>a {
+                width: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h2>Splendor: Evolutions</h2>
+        <p>A total-overhaul romhack of Pokémon Emerald based on <em>Splendor</em>, the award-winning card game.</p>
+        <a href="#download"><img src="gameplay_example.webp" alt="Main game screen"></a>
+        <p></p>
+        <h2>Coming soon!</h2>
+    </header>
+</body>
+
+</html>
