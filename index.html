@@ -6,7 +6,46 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Splendor: Evolutions (Pokémon Emerald romhack)</title>
     <meta name="description" content="Splendor GBA, set in the Pokémon world.">
+    <meta property="og:title" content="Splendor: Evolutions">
+    <meta property="og:description" content="A total-overhaul romhack of Pokémon Emerald.">
+    <meta property="og:image" content="https://louisvh.github.io/splendor_evolutions/boxart.png">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="favicon.png" type="image/png">
+    <link rel="stylesheet" href="rom-patcher-js/style.css">
+    <script src="rom-patcher-js/RomPatcher.webapp.js"></script>
+    <script>
+        window.addEventListener('load', function () {
+            const patches = { // add japanese version here too? Maybe later
+                'f3ae088181bf583e55daf962a92bb46f4f1d07b7': 'patches/pokesplendor-release-v1.0.0.bps',
+            };
 
+            RomPatcherWeb.initialize({
+                language: 'en',
+                requireValidation: true,
+                allowDropFiles: true,
+                onloadrom: function (romFile) {
+                    romFile.hashSHA1().then(function (sha1) {
+                        if (!patches[sha1]) {
+                            RomPatcherWeb.setErrorMessage('Unsupported ROM (SHA-1 not recognized)');
+                            return;
+                        }
+                        RomPatcherWeb.setEmbededPatches({
+                            file: patches[sha1],
+                            name: 'Checksum OK',
+                            outputName: 'splendor_evolutions_v1.0',
+                            outputExtension: 'gba'
+                        });
+                        setTimeout(() => RomPatcherWeb.setErrorMessage(''), 0);
+                    }).catch(function (err) {
+                        RomPatcherWeb.setErrorMessage('Failed to compute SHA-1: ' + err.message);
+                    });
+                }
+            }, {
+                file: 'patches/empty_patch.bps',
+                name: 'No valid ROM selected'
+            });
+        });
+    </script>
     <style>
         body {
             max-width: calc(5*196px); /* 5 Espeons wide */
@@ -31,9 +70,13 @@
             text-align: center;
         }
 
-        section {
+        section,
+        .download-row {
             display: flex;
             gap: 29px;
+        }
+
+        section {
             align-items: center;
             margin-top: 24px;
             padding: 29px;  /* could fit Oak's new hatchling in here */
@@ -49,6 +92,22 @@
             padding: 29px 32px;
         }
 
+        #download h2 {
+            text-align: center;
+        }
+
+        .download-row>img {
+            align-self: center;
+            height: 256px;
+            border: 4px solid #4A4A63;
+        }
+
+        #rom-patcher-container {
+            flex: 1;
+            margin: 0;
+            align-content: center;
+        }
+
         h2 {
             margin: 0;
             line-height: 1.05;
@@ -60,12 +119,6 @@
             line-height: 1.6;
             color: #564636;
             text-align: justify;
-        }
-
-        hgroup p {
-            margin: 0 0 10px;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
         }
 
         header img,
@@ -100,6 +153,10 @@
             section>a {
                 width: auto;
             }
+
+            .download-row {
+                flex-direction: column-reverse;
+            }
         }
     </style>
 </head>
@@ -109,9 +166,216 @@
         <h2>Splendor: Evolutions</h2>
         <p>A total-overhaul romhack of Pokémon Emerald based on <em>Splendor</em>, the award-winning card game.</p>
         <a href="#download"><img src="gameplay_example.webp" alt="Main game screen"></a>
-        <p></p>
-        <h2>Coming soon!</h2>
     </header>
+
+    <article id="download">
+        <h2>Download the Game</h2>
+        <p>
+            This romhack is a fan-made, strictly non-commercial mod that patches a legally obtained rom of Pokémon
+            Emerald. To avoid distributing any more copyrighted material than necessary, no .gba file is available
+            to download here. Instead, you can use this widget to convert your own Pokémon Emerald rom into a
+            Splendor: Evolutions rom. This doesn't upload your file to any server; all processing is done on your
+            device.
+        </p>
+        <div class="download-row">
+            <img src="boxart.png" alt="box art">
+            <div id="rom-patcher-container">
+                <div class="rom-patcher-row margin-bottom" id="rom-patcher-row-file-rom">
+                    <div class="text-right"><label for="rom-patcher-input-file-rom" data-localize="yes">Emerald
+                            rom:</label></div>
+                    <div class="rom-patcher-container-input">
+                        <input type="file" id="rom-patcher-input-file-rom" class="empty" disabled />
+                    </div>
+                </div>
+                <div class="margin-bottom text-selectable text-mono text-muted" id="rom-patcher-rom-info">
+                    <div class="rom-patcher-row">
+                        <div class="text-right">SHA-1:</div>
+                        <div class="text-truncate"><span id="rom-patcher-span-sha1"></span></div>
+                    </div>
+                    <div class="rom-patcher-row" id="rom-patcher-row-info-rom">
+                        <div class="text-right">ROM:</div>
+                        <div class="text-truncate"><span id="rom-patcher-span-rom-info"></span></div>
+                    </div>
+                </div>
+                <div class="rom-patcher-row margin-bottom" id="rom-patcher-row-file-patch">
+                    <div class="text-right"><label for="rom-patcher-input-file-patch" data-localize="yes">Status:</label>
+                    </div>
+                    <div class="rom-patcher-container-input">
+                        <select id="rom-patcher-select-patch"></select>
+                    </div>
+                </div>
+                <div class="rom-patcher-row margin-bottom" id="rom-patcher-row-patch-description">
+                    <div class="text-right text-mono text-muted" data-localize="yes">Description:</div>
+                    <div class="text-truncate" id="rom-patcher-patch-description"></div>
+                </div>
+                <div class="text-center" id="rom-patcher-row-apply">
+                    <div id="rom-patcher-row-error-message" class="margin-bottom"><span
+                            id="rom-patcher-error-message"></span></div>
+                    <button id="rom-patcher-button-apply" data-localize="yes" disabled>Apply patch</button>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <section>
+        <div>
+            <h2>Story</h2>
+            <p>
+                <em>
+                    "The Pokémon world has many timelines that are on the precipice of disaster. In some of them,
+                    young heroes emerge to save the world. Defeating criminal organizations that meddle with powers
+                    they don't understand, challenging legendary Pokémon who would destroy entire regions - when the
+                    world needs them most, brave young trainers tend to answer the call. But not in
+                    <strong>all</strong> timelines. In some,
+                    there is no one to stop the impending disaster, and no real hope for a bright future.
+                    Unless, perhaps, <span style="color: #005500; font-weight: bold;">a certain time-traveling
+                        Pokémon</span> has anything to say about it."
+                </em>
+            </p>
+        </div>
+        <a href="#download"><img src="lugiascene.webp" alt="Lugia story scene"></a>
+    </section>
+
+    <section>
+        <a href="#download"><img src="main_menu.webp" alt="main menu animation"></a>
+        <div>
+            <h2>A Pokémon puzzle game</h2>
+            <p>
+                This romhack is a total-overhaul of Pokémon Emerald, with an all-new story and an arcade-style
+                puzzle game replacing the original game loop.
+                In Splendor: Evolutions, you form alliances of wild Pokémon. Rather than catching them, you
+                befriend Pokémon by offering their favourite berries. Each Pokémon that joins makes it easier to
+                recruit others to your alliance; your task is to build a strong enough alliance to change the
+                course of history before the timeline unravels around you.
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <div>
+            <hgroup>
+                <h2>Origins</h2>
+                <!-- <h2>An actual card game</h2> -->
+            </hgroup>
+            <p>
+                You may have heard of <em>Splendor</em>, <a href="https://boardgamegeek.com/boardgame/148228/splendor"
+                    target="_blank" rel="noopener noreferrer">the card game by Marc André</a>. As with so many
+                board- and card games, if it's popular enough, someone is bound to make a Pokémon version of it.
+                This romhack actually started out as a single-player expansion for that card game (which you can
+                download and print, too! <a href="cards/splendor_solo_expansion.pdf" download>Solo expansion
+                    cards</a>, and <a href="cards/splendor_cards_subset.pdf" download>required subset of the base
+                    game cards</a>).
+                I originally intended to make a tutorial for the card game expansion in the style of a Gameboy
+                Advance game, mostly as a joke, but things kind of escalated from there. Several months later, here
+                we are!
+            </p>
+        </div>
+        <a href="#download"><img src="cardgame.jpg" alt="card game picture"></a>
+    </section>
+
+    <section>
+        <a href="#download"><img src="title_screen.webp" alt="title screen"></a>
+        <div>
+            <hgroup>
+                <!-- <p>You keep saying that word, but...</p> -->
+                <h2>Is it even a romhack?</h2>
+            </hgroup>
+            <p>
+                Technically, this project was written on top of the Pokémon Emerald codebase (and its extensions
+                from the fantastic people in the RHH team). In practice, I grafted in a new dialogue system, a new
+                interface and a full game loop, while removing the overworld, the battle system and... most of
+                everything else, too. The Pokédex is still there, though!
+            </p>
+            <p>
+                You may spot a few elements that didn't come from Pokémon Emerald - the portrait sprites are
+                probably the most recognizable ones to many people. Also, while the main theme song is an original
+                track, you might recognize some of the other songs and sound effects from other games, like those
+                about a certain spiky-haired attorney. Kudos if you can find them all!
+            </p>
+        </div>
+    </section>
+
+    <article style="background: #fff; position: relative">
+        <hgroup>
+            <h2>FAQ</h2>
+            <h3>How can I play this?</h3>
+        </hgroup>
+        <p>
+            First, make sure you have a (legally acquired) rom of Pokémon Emerald. Use the widget above to convert
+            your Pokémon Emerald rom into a Splendor: Evolutions rom. The file is patched by your own browser, so
+            the game rom is never actually transmitted over the internet. The patching widget pulls all of the
+            assets that are in your file and merges them with a patch to create the Splendor: Evolutions .gba file.
+            Simply load it in your favourite GameBoy Advance emulator (or emulation handheld) and have fun!
+        </p>
+        <h3>...but why? That sounds unnecessarily complex.</h3>
+        <p>
+            Because Nintendo really doesn't like people making fan-games of their intellectual properties, but
+            they've mostly left romhacking projects alone. By providing a patch to a Pokémon Emerald game, I'm
+            essentially hosting a mod, rather than a standalone game.
+        </p>
+        <h3>Where can I get a Pokémon Emerald rom?</h3>
+        <p>
+            You can use a flashcart to back up the rom contained in your physical Pokémon Emerald cartridge. I would
+            strongly recommend you do <em>not</em> use a search engine to simply find a Pokémon Emerald .gba file
+            that someone else has compiled or dumped from a cartridge, as nefarious actors may have uploaded such
+            files to the internet for free.
+        </p>
+        <h3>Can I tip you somehow?</h3>
+        <p>
+            No, absolutely not. This is a strictly non-commercial project, to tick as many of the "fair use" boxes
+            as possible. If you think you see me asking for donations somewhere for this project (or selling
+            physical cartridges of Splendor: Evolutions), you're probably being scammed by someone who is
+            impersonating me.
+        </p>
+        <h3>Can I catch all Pokémon in this game?</h3>
+        <p>
+            Yes and no. Technically, you don't catch <em>any</em> Pokémon in Splendor: Evolutions. You just form
+            temporary alliances with wild Pokémon, who help you solve whatever problem needs solving. They'll all
+            allow you to record them in your Pokédex, though!
+        </p>
+        <h3>Do I need to fill the complete Shiny-Dex to get 100% on the achievements?</h3>
+        <p>
+            No. That would imply I expect people to actually do that, and oh sweet Arceus<em> no</em>. There is an
+            achievement for registering a certain number of shinies, but you can get 100% without remotely filling 
+            the complete dex. That said, there'll be a little surprise if you actually do... 
+        </p>
+        <h3>What's the age rating on the story? Can I let my kids play it?</h3>
+        <p>
+            I'd say 6+ or so. It's about on par with Pokémon Red and Blue or the original manga in terms of themes.
+            If your kid is old enough to count to twenty, they'll probably be fine.
+        </p>
+        <h3>Why not just call it Pokémon: Splendor?</h3>
+        <p>
+            Because there is an officially licensed, only-available-in-Korea version of Splendor the card game
+            named Pokémon Splendor. Using the same name could clash with the official search results for that game,
+            which Nintendo would probably not be happy about.
+        </p>
+        <h3>Why are the point values so different from regular Splendor?</h3>
+        <p>
+            More granular control over the game balance. The points in the physical game are tailored to
+            manual counting and mental math, but that means the difference between 1 point and 2 points is quite
+            significant. Single-type Pokémon are strictly worse in the physical version of this expansion, but I
+            couldn't really give them a 1-point bonus or 1-berry discount as that would flip them in the other
+            direction. By bumping up all the values in the digital version, I could get around that problem.
+        </p>
+        <h3>Is this project open source?</h3>
+        <p>
+            Not currently. I might want to make a sequel at some point, and I don't want to have to worry about
+            other people forking it and releasing an unofficial sequel before I'm ready to say goodbye to this
+            project.
+        </p>
+        <h3>I've got a question, or I found a bug! How can I reach you?</h3>
+        <p>
+            Best place for that is probably the comments under <a href="https://www.youtube.com/watch?v=F91nCdSVrN8"
+                target="_blank" rel="noopener noreferrer">the Youtube announcement</a>. I'll check in there every now
+            and then, so I'll see it at some point. If you found a Discord, Twitter, or similar social media accounts 
+            related to this project: none of that's mine, and if you engage there I probably won't see it.
+        </p>
+        <img src="dotcode.bmp" alt="" style="display: block; width: 100%; margin-top: 24px; opacity: 0.25"
+            onclick="this.nextElementSibling.hidden = !this.nextElementSibling.hidden">
+        <p hidden style="position: absolute; left: 0; right: 0; margin: 4px 0 0; text-align: center; font-size: 0.3rem; line-height: 1; opacity: 0.25">
+            Some sort of code... I wonder what kind of scanner could read this.</p>
+    </article>
 </body>
 
 </html>
